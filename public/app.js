@@ -17,6 +17,8 @@ let step = 1;
 let working = false;
 let configured = false;
 let activePoll = 0;
+let reference = null;
+let referenceCheck = 0;
 
 telegram?.ready();
 telegram?.expand();
@@ -58,6 +60,8 @@ function clearSession() {
   $('manual-model').value = '';
   $('model').value = '';
   $('model-list-status').hidden = true;
+  $('check-reference').disabled = true;
+  clearReference();
   models.clear();
   renderModelOptions();
   $('project-form').reset();
@@ -101,6 +105,10 @@ $('login').addEventListener('click', async () => {
     $('setup-code-row').hidden = true;
     allEfforts = result.efforts;
     $('account').textContent = result.account;
+    $('check-reference').disabled = !result.telegram_session_configured;
+    $('telegram-session-hint').textContent = result.telegram_session_configured
+      ? 'Ищу бота по ссылке или @username из задачи через сессию твоего аккаунта.'
+      : 'Для проверки ботов настрой личную сессию Telegram в переменных Bothost.';
     renderModelOptions();
     showStep(2);
   } catch (error) {
@@ -240,6 +248,107 @@ $('back-to-project').addEventListener('click', () => {
   $('key').value = '';
   status('');
   showStep(3);
+});
+
+function referenceStatus(message, failed = false) {
+  const output = $('reference-status');
+  output.hidden = !message;
+  output.textContent = message;
+  output.classList.toggle('error', failed);
+}
+
+function clearReference() {
+  reference = null;
+  referenceCheck += 1;
+  $('reference-preview').hidden = true;
+  $('reference-replies').replaceChildren();
+  referenceStatus('');
+}
+
+function renderReference(result) {
+  reference = result;
+  $('reference-name').textContent = result.name + ' · @' + result.username;
+  $('reference-about').textContent = result.about;
+  $('reference-about').hidden = !result.about;
+  $('reference-commands').textContent = result.commands.map((command) => '/' + command).join(' · ');
+  $('reference-commands').hidden = result.commands.length === 0;
+  $('open-reference-chat').href = result.chat_url;
+  const link = $('open-reference-app');
+  link.hidden = !result.mini_app;
+  if (result.mini_app) {
+    link.href = result.mini_app.url;
+    link.textContent = 'Открыть Mini App · ' + result.mini_app.title;
+  } else {
+    link.removeAttribute('href');
+  }
+  $('send-reference-start').disabled = false;
+  $('reference-preview').hidden = false;
+}
+
+$('check-reference').addEventListener('click', async () => {
+  clearReference();
+  const check = referenceCheck;
+  const login = token;
+  const button = $('check-reference');
+  button.disabled = true;
+  referenceStatus('Проверяю через Telegram…');
+  try {
+    const result = await api('/telegram/reference', 'POST', {
+      target: $('target').value.trim(), task: $('task').value.trim(),
+    });
+    if (login !== token || check !== referenceCheck) return;
+    referenceStatus('');
+    renderReference(result);
+  } catch (error) {
+    if (login === token && check === referenceCheck) referenceStatus(error.message, true);
+  } finally {
+    if (login === token) button.disabled = false;
+  }
+});
+
+$('target').addEventListener('input', clearReference);
+
+for (const name of ['open-reference-chat', 'open-reference-app']) {
+  $(name).addEventListener('click', (event) => {
+    if (typeof telegram?.openTelegramLink !== 'function') return;
+    try {
+      telegram.openTelegramLink($(name).href);
+      event.preventDefault();
+    } catch {
+      // The link also opens in browsers that do not support Telegram WebApp actions.
+    }
+  });
+}
+
+$('send-reference-start').addEventListener('click', async () => {
+  const selected = reference;
+  if (!selected) return;
+  const button = $('send-reference-start');
+  button.disabled = true;
+  referenceStatus('Жду новые ответы от @' + selected.username + '…');
+  try {
+    const result = await api('/telegram/reference/start', 'POST', {reference_id: selected.id});
+    if (reference !== selected) return;
+    const replies = $('reference-replies');
+    replies.replaceChildren();
+    for (const reply of result.replies) {
+      const item = document.createElement('div');
+      item.className = 'reply';
+      const message = document.createElement('p');
+      message.textContent = reply.text;
+      item.append(message);
+      if (reply.buttons.length) {
+        const buttons = document.createElement('p');
+        buttons.className = 'hint';
+        buttons.textContent = reply.buttons.join(' · ');
+        item.append(buttons);
+      }
+      replies.append(item);
+    }
+    referenceStatus(result.replies.length ? 'Показаны новые ответы бота.' : 'Бот пока не ответил. Проверь чат в Telegram.');
+  } catch (error) {
+    if (reference === selected) referenceStatus(error.message, true);
+  }
 });
 
 function renderProject(project) {

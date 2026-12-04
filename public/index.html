@@ -72,10 +72,28 @@
         <input id="target" name="target" maxlength="200" placeholder="@username или ссылка t.me" autocomplete="off" spellcheck="false">
         <label for="task">Что должно делать приложение</label>
         <textarea id="task" name="task" rows="6" minlength="4" maxlength="7000" required placeholder="Сделай бота для записи на занятия с выбором даты и подтверждением."></textarea>
+        <details id="telegram-reference">
+          <summary>Проверить референс через мой Telegram</summary>
+          <p id="telegram-session-hint" class="hint">Проверяем настройки сессии…</p>
+          <button class="secondary outlined" id="check-reference" type="button" disabled>Найти бота или Mini App</button>
+          <p id="reference-status" class="hint" role="status" hidden></p>
+          <div class="reference-preview" id="reference-preview" hidden>
+            <h2 id="reference-name"></h2>
+            <p id="reference-about" hidden></p>
+            <p id="reference-commands" hidden></p>
+            <div class="row">
+              <a id="open-reference-chat" class="secondary quiet" rel="noopener noreferrer" target="_blank">Открыть чат в Telegram</a>
+              <a id="open-reference-app" class="secondary quiet" rel="noopener noreferrer" target="_blank" hidden>Открыть Mini App</a>
+            </div>
+            <button class="secondary outlined" id="send-reference-start" type="button">Отправить /start от моего аккаунта</button>
+            <div id="reference-replies" class="reference-replies" aria-live="polite"></div>
+            <p class="hint">Используй результаты проверки, чтобы описать нужные функции в задаче.</p>
+          </div>
+        </details>
         <details>
           <summary>Добавить описание экранов или ответов</summary>
           <label for="notes">Известное поведение референса</label>
-          <textarea id="notes" name="notes" rows="4" maxlength="6000" placeholder="Например, какие кнопки видны после /start и что они делают."></textarea>
+          <textarea id="notes" name="notes" rows="4" maxlength="6000" placeholder="Например, какие шаги нужны в новом боте и что делает каждая кнопка."></textarea>
         </details>
         <button class="primary" id="generate" type="submit">Собрать проект</button>
       </form>

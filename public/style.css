@@ -79,6 +79,15 @@ details { margin-bottom: 16px; }
 details label { margin-top: 10px; }
 details textarea { margin-bottom: 0; }
 summary { color: var(--muted); cursor: pointer; font-size: 14px; }
+#telegram-session-hint { margin-top: 12px; }
+.reference-preview {
+  border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+}
+.reference-preview h2 { font-size: 18px; overflow-wrap: anywhere; }
+.reference-preview p { overflow-wrap: anywhere; }
+.reference-replies { margin-bottom: 12px; }
+.reference-replies p { white-space: pre-wrap; margin: 0 0 10px; }
+.reference-replies .reply { padding: 10px 0; border-top: 1px solid var(--line); }
 #status {
   border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
   font-size: 14px; color: var(--text); margin: 0 0 14px;
