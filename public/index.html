@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a18">
+  <title>Сборка</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">⌘</span> Сборка</div>
+      <button id="logout" type="button" class="secondary quiet" hidden>Выйти</button>
+    </header>
+    <nav aria-label="Шаги настройки">
+      <ol class="steps">
+        <li id="step-1" aria-current="step"><span>1</span>Аккаунт</li>
+        <li id="step-2"><span>2</span>API ИИ</li>
+        <li id="step-3"><span>3</span>Задача</li>
+      </ol>
+    </nav>
+    <section class="card" id="login-panel" aria-labelledby="login-title">
+      <h1 id="login-title">Войди через Telegram</h1>
+      <p>Подтверди аккаунт, в котором открыт Mini App.</p>
+      <div id="setup-code-row" hidden>
+        <label for="setup-code">Код привязки владельца</label>
+        <input id="setup-code" type="password" maxlength="80" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="primary" type="button" id="login">Подтвердить аккаунт</button>
+      <p id="outside-telegram" class="hint" hidden>Открой Mini App через меню своего бота в Telegram.</p>
+    </section>
+    <section class="card" id="provider-panel" aria-labelledby="provider-title" hidden>
+      <h1 id="provider-title">Подключи OpenAI</h1>
+      <div class="row">
+        <p id="account"></p>
+        <button id="back-to-project" class="secondary quiet" type="button" hidden>К задаче</button>
+      </div>
+      <form id="openai-form">
+        <label for="key">API-ключ OpenAI</label>
+        <input id="key" type="password" maxlength="500" autocomplete="off" spellcheck="false" placeholder="sk-…">
+        <button class="secondary outlined" id="load-models" type="button">Загрузить модели</button>
+        <p id="model-list-status" class="hint" role="status" hidden></p>
+        <label for="model">Модель</label>
+        <select id="model" required>
+          <option value="">Выбери модель</option>
+          <option value=":manual">Ввести ID вручную</option>
+        </select>
+        <div id="manual-model-row" hidden>
+          <label for="manual-model">ID модели OpenAI</label>
+          <input id="manual-model" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="gpt-6.2-sol">
+        </div>
+        <label for="effort">Уровень размышления</label>
+        <select id="effort">
+          <option value="">По умолчанию</option>
+        </select>
+        <p id="effort-hint" class="hint" hidden></p>
+        <p class="hint">Для сборки нужна модель с текстовым выводом. Ключ хранится в памяти сервера до конца сессии.</p>
+        <button class="primary" type="submit">Продолжить</button>
+      </form>
+    </section>
+    <section class="card" id="project-panel" aria-labelledby="project-title" hidden>
+      <h1 id="project-title">Опиши задачу</h1>
+      <div class="row">
+        <p id="active-model"></p>
+        <button class="secondary quiet" type="button" id="settings">Настройки ИИ</button>
+      </div>
+      <form id="project-form">
+        <label for="target">Референс <small>необязательно</small></label>
+        <input id="target" name="target" maxlength="200" placeholder="@username или ссылка t.me" autocomplete="off" spellcheck="false">
+        <label for="task">Что должно делать приложение</label>
+        <textarea id="task" name="task" rows="6" minlength="4" maxlength="7000" required placeholder="Сделай бота для записи на занятия с выбором даты и подтверждением."></textarea>
+        <details>
+          <summary>Добавить описание экранов или ответов</summary>
+          <label for="notes">Известное поведение референса</label>
+          <textarea id="notes" name="notes" rows="4" maxlength="6000" placeholder="Например, какие кнопки видны после /start и что они делают."></textarea>
+        </details>
+        <button class="primary" id="generate" type="submit">Собрать проект</button>
+      </form>
+    </section>
+    <p id="status" role="status" aria-live="polite" hidden></p>
+    <section class="card result" id="result-panel" aria-labelledby="result-title" tabindex="-1" hidden>
+      <h2 id="result-title">Результат</h2>
+      <dl id="run-details" class="run-details" hidden></dl>
+      <p id="summary"></p>
+      <ul id="files"></ul>
+      <a class="primary" id="download" download="project.zip" hidden>Скачать ZIP</a>
+    </section>
+  </main>
+</body>
+</html>
