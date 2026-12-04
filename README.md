@@ -5,7 +5,7 @@
 ## Деплой на Bothost
 
 1. Создай Telegram-бота в [@BotFather](https://t.me/BotFather) и открой создание нового бота на Bothost. Если репозиторий приватный, сначала [подключи доступ на чтение](https://bothost.ru/docs/git-repository-access).
-2. В мастере Bothost укажи токен от BotFather в поле **Bot Token**, URL этого репозитория и ветку `main`. Выбери Python, главный файл `main.py`, включи **Использовать домен** и оставь внутренний порт `3000`.
+2. В мастере Bothost укажи токен от BotFather в поле **Bot Token**, URL этого репозитория и ветку `main`. Включи **Использовать домен** и **Использовать собственный Dockerfile**. Укажи внутренний порт `3000`. Корневой `Dockerfile` установит зависимости на Python 3.12 и запустит `main.py`.
 3. Запусти деплой. При запуске сервер слушает `0.0.0.0` на порту из `PORT` и устанавливает кнопку **Открыть** в меню Telegram-бота. Для проверки готовности сервера открой `/healthz` на назначенном HTTPS-домене.
 4. Открой чат с ботом, нажми **Запустить**, затем **Открыть**. При первом входе нажми **Подтвердить аккаунт**, возьми одноразовый код привязки из логов Bothost и введи его в Mini App. Код действует 20 минут. Если срок истёк, перезапусти приложение для получения нового кода.
 
@@ -20,6 +20,18 @@
 Привязка владельца сохраняется в `/app/data/owner.sqlite3` между запусками. При заданном `OWNER_TELEGRAM_ID` приложение сразу использует этот ID. `PUBLIC_URL` можно задать для явного переопределения адреса. Для штатного деплоя дополнительные переменные в панели создавать не требуется.
 
 [Веб-приложения и домены](https://bothost.ru/docs/web-apps-domains) · [Порты](https://bothost.ru/docs/domains-and-ports) · [Переменные окружения](https://bothost.ru/docs/environment-variables) · [Постоянные данные](https://bothost.ru/docs/database-storage)
+
+## Локальный запуск в Docker
+
+Скопируй `.env.example` в `.env` и заполни `BOT_TOKEN` и `PUBLIC_URL`. Направь HTTPS-прокси или туннель на порт `3000`.
+
+```bash
+docker build -t telegram-miniapp .
+docker run --rm --env-file .env telegram-miniapp python main.py --setup-menu
+docker run --rm --env-file .env -e PORT=3000 -p 3000:3000 -v telegram-miniapp-data:/app/data telegram-miniapp
+```
+
+Файл `.env` передаётся при запуске. Привязка владельца сохраняется в томе `telegram-miniapp-data`.
 
 ## Локальный запуск
 
